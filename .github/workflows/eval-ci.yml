@@ -1,0 +1,19 @@
+# WEEK 7 (stub — not yet implemented in this snapshot).
+#
+# Planned scope: run pytest (offline/mock tests) plus a small subset of the
+# Week 4 eval harness on every push, failing the build if task success rate
+# drops below a set threshold vs. the last known-good baseline.
+# See README.md > Roadmap.
+#
+# name: eval-ci
+# on: [push, pull_request]
+# jobs:
+#   test:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-python@v5
+#         with: { python-version: "3.12" }
+#       - run: pip install -r requirements.txt
+#       - run: pytest tests/ -v
+#       - run: python -m src.eval.harness --subset ci_smoke --fail-under 0.80

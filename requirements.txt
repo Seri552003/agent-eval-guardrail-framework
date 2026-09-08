@@ -1,0 +1,23 @@
+# --- Week 1: core agent ---
+langgraph>=0.2.0
+langchain-core>=0.3.0
+anthropic>=0.34.0
+python-dotenv>=1.0.0
+scikit-learn>=1.4.0
+pydantic>=2.6.0
+
+# --- Week 2: multi-model routing ---
+openai>=1.30.0
+groq>=0.9.0
+
+# --- Week 3-4: task generation + eval harness ---
+pandas>=2.2.0
+tenacity>=8.2.0
+
+# --- Week 7: dashboard ---
+streamlit>=1.35.0
+plotly>=5.20.0
+
+# --- testing ---
+pytest>=8.0.0
+pytest-cov>=5.0.0

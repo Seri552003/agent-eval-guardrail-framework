@@ -1,0 +1,29 @@
+# Environment
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Eval / generated data
+data/synthetic_tasks/*.jsonl
+data/eval_results/*.json
+data/eval_results/*.csv
+!data/synthetic_tasks/.gitkeep
+!data/eval_results/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Streamlit
+.streamlit/
