@@ -9,6 +9,9 @@ Usage:
     # the 3-backend benchmark (needs ANTHROPIC_API_KEY, OPENAI_API_KEY, GROQ_API_KEY):
     python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b
 
+    # same, and write the results table into README.md:
+    python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme
+
     # ablation: no verifier/retry loop
     python -m src.eval.harness --models claude-haiku --no-verifier
 
@@ -40,6 +43,10 @@ from src.generator.task_generator import DEFAULT_OUT as DEFAULT_TASKS, load_task
 from src.guardrails.guardrail_layer import GuardrailLayer
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "data" / "eval_results"
+README = Path(__file__).resolve().parents[2] / "README.md"
+README_START, README_END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
+DISPLAY_NAMES = {"claude-haiku": "Claude Haiku 4.5", "gpt-4o-mini": "GPT-4o-mini",
+                 "llama-3.1-8b": "Llama 3.1 8B (Groq)", "mock": "Mock (offline)"}
 
 
 def run_model(model_key: str, tasks: list[dict], use_verifier: bool = True,
@@ -104,6 +111,39 @@ def write_results(result: dict[str, Any], out_dir: Path = RESULTS_DIR) -> Path:
     return path
 
 
+def results_markdown(result: dict[str, Any]) -> str:
+    """Markdown results table for one harness run."""
+    cfg = result["config"]
+    lines = [f"_Run `{result['run_id']}` · {cfg['n_tasks']} tasks · verifier="
+             f"{'on' if cfg['use_verifier'] else 'off'} · guardrails="
+             f"{'on' if cfg['use_guardrails'] else 'off'}._", "",
+             "| Backend | Task success | Tool-call acc. | Cost / task | Cost / success | p95 latency |",
+             "|---|---|---|---|---|---|"]
+    rows = [(DISPLAY_NAMES.get(m, m), s) for m, s in result["summary"].items()]
+    if len(rows) > 1 and result.get("overall"):
+        rows.append(("**All backends**", result["overall"]))
+    for name, s in rows:
+        n_ok = round(s["task_success_rate"] * s["n_tasks"])
+        cps = s["cost_per_success_usd"]
+        lines.append(
+            f"| {name} | {s['task_success_rate']:.1%} ({n_ok}/{s['n_tasks']}) "
+            f"| {s['tool_call_accuracy']:.1%} | ${s['avg_cost_per_task_usd']:.5f} "
+            f"| {'n/a' if cps is None else f'${cps:.5f}'} | {s['latency_p95_ms'] / 1000:.2f}s |")
+    return "\n".join(lines)
+
+
+def update_readme(result: dict[str, Any], readme: Path = README) -> bool:
+    """Replace the block between the RESULTS markers in README.md. Returns False if no markers."""
+    text = readme.read_text(encoding="utf-8")
+    if README_START not in text or README_END not in text:
+        return False
+    head, rest = text.split(README_START, 1)
+    _, tail = rest.split(README_END, 1)
+    readme.write_text(f"{head}{README_START}\n{results_markdown(result)}\n{README_END}{tail}",
+                      encoding="utf-8")
+    return True
+
+
 def print_table(result: dict[str, Any]) -> None:
     header = (f"{'model':<14}{'success':>9}{'outcome':>9}{'tools':>8}{'halluc':>8}"
               f"{'retries':>9}{'$/task':>11}{'$/success':>11}{'p95 ms':>9}")
@@ -135,6 +175,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fail-under", type=float, default=None,
                         help="exit 1 if any model's task success rate is below this")
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
+    parser.add_argument("--update-readme", action="store_true",
+                        help="write this run's results table into README.md")
     args = parser.parse_args(argv)
 
     models = [m.strip() for m in args.models.split(",") if m.strip()]
@@ -151,6 +193,11 @@ def main(argv: list[str] | None = None) -> int:
     path = write_results(result, args.out_dir)
     print_table(result)
     print(f"\nWrote {path}")
+    if args.update_readme:
+        if update_readme(result):
+            print(f"Updated results table in {README.name}")
+        else:
+            print(f"WARNING: no {README_START} markers found in {README.name}", file=sys.stderr)
 
     if args.fail_under is not None:
         low = {m: s["task_success_rate"] for m, s in result["summary"].items()

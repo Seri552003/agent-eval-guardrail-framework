@@ -67,7 +67,7 @@ pytest tests/ -v                                       # 41 offline tests, no AP
 | `python run_agent.py --task "..." --model gpt-4o-mini` | One task on a real backend |
 | `python -m src.generator.task_generator` | Writes the 40 tasks to `data/synthetic_tasks/tasks.jsonl` |
 | `python -m src.eval.harness --models mock` | Offline benchmark |
-| `python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b` | 3-backend benchmark (needs keys in `.env`) |
+| `python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme` | 3-backend benchmark (needs keys in `.env`); writes the results table into this README |
 | `python -m src.eval.harness --models claude-haiku --no-verifier` | Ablation without the verifier loop |
 | `python -m src.redteam.adversarial_cases` | Red-team suite against the guardrails |
 | `streamlit run src/dashboard/app.py` | Dashboard |
@@ -97,16 +97,22 @@ category, and the amount actually checked against policy).
 
 ### Task success and cost by backend
 
-Fill in this table from your own run of
-`python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b`
-(the results land in `data/eval_results/latest.json`):
+Run the benchmark with `--update-readme` and the harness fills this table in
+from that run:
+
+```bash
+python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme
+```
+
+<!-- RESULTS:START -->
+_Not run yet: needs `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` in `.env`._
 
 | Backend | Task success | Tool-call acc. | Cost / task | Cost / success | p95 latency |
 |---|---|---|---|---|---|
-| Claude Haiku 4.5 | _run me_ | | | | |
-| GPT-4o-mini | _run me_ | | | | |
-| Llama 3.1 8B (Groq) | _run me_ | | | | |
-| **All backends** | _run me_ | | | | |
+| Claude Haiku 4.5 | pending | | | | |
+| GPT-4o-mini | pending | | | | |
+| Llama 3.1 8B (Groq) | pending | | | | |
+<!-- RESULTS:END -->
 
 Reference: the offline rule-based `MockLLMClient` scores **39/40 (97.5%)**.
 Its one miss is task-038 ("Get me on a plane from New York…"): the wording

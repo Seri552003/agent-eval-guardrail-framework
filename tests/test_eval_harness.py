@@ -58,3 +58,25 @@ def test_cost_estimate():
 def test_percentile():
     assert percentile([1, 2, 3, 4, 5], 50) == 3
     assert percentile([], 95) == 0.0
+
+
+def test_update_readme_replaces_only_marked_block(tmp_path):
+    from src.eval.harness import README_END, README_START, update_readme
+
+    readme = tmp_path / "README.md"
+    readme.write_text(f"intro\n{README_START}\nold table\n{README_END}\noutro\n")
+    result = run_eval(["mock"], generate_tasks()[:4])
+    assert update_readme(result, readme)
+    text = readme.read_text()
+    assert "old table" not in text
+    assert "| Mock (offline) | 100.0% (4/4)" in text
+    assert text.startswith("intro\n") and text.endswith("outro\n")
+
+
+def test_update_readme_without_markers_is_a_no_op(tmp_path):
+    from src.eval.harness import update_readme
+
+    readme = tmp_path / "README.md"
+    readme.write_text("no markers here\n")
+    assert not update_readme(run_eval(["mock"], generate_tasks()[:1]), readme)
+    assert readme.read_text() == "no markers here\n"
