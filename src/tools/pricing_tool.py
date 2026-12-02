@@ -16,6 +16,13 @@ _BASE_FARES = {
     ("JFK", "LAX"): 395.00,
     ("BOS", "SFO"): 455.00,
     ("ORD", "SFO"): 340.00,
+    ("SEA", "AUS"): 310.00,
+    ("DEN", "BOS"): 365.00,
+    # international / premium routes — typically above the $600 flight cap
+    ("JFK", "LHR"): 820.00,
+    ("BOS", "CDG"): 760.00,
+    ("SFO", "NRT"): 1150.00,
+    ("LAX", "LHR"): 940.00,
 }
 
 

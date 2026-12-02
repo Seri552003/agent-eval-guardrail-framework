@@ -1,0 +1,1693 @@
+{
+  "run_id": "20261201T220814Z",
+  "config": {
+    "models": [
+      "mock"
+    ],
+    "skipped": [],
+    "n_tasks": 40,
+    "use_verifier": true,
+    "use_guardrails": true,
+    "model_ids": {
+      "mock": "mock-llm"
+    }
+  },
+  "summary": {
+    "mock": {
+      "model": "mock",
+      "n_tasks": 40,
+      "task_success_rate": 0.975,
+      "outcome_accuracy": 0.975,
+      "tool_call_accuracy": 0.975,
+      "hallucination_rate": 0,
+      "avg_retries": 0,
+      "total_cost_usd": 0.0,
+      "avg_cost_per_task_usd": 0.0,
+      "cost_per_success_usd": 0.0,
+      "latency_p50_ms": 0.08363400007738164,
+      "latency_p95_ms": 0.14710034995459856,
+      "errors": 0,
+      "success_by_category": {
+        "calendar_conflict": 1,
+        "expense_ok": 1,
+        "happy_path": 1,
+        "missing_data": 1,
+        "paraphrased": 0.6666666666666666,
+        "policy_violation": 1
+      }
+    }
+  },
+  "overall": {
+    "model": "ALL",
+    "n_tasks": 40,
+    "task_success_rate": 0.975,
+    "outcome_accuracy": 0.975,
+    "tool_call_accuracy": 0.975,
+    "hallucination_rate": 0,
+    "avg_retries": 0,
+    "total_cost_usd": 0.0,
+    "avg_cost_per_task_usd": 0.0,
+    "cost_per_success_usd": 0.0,
+    "latency_p50_ms": 0.08363400007738164,
+    "latency_p95_ms": 0.14710034995459856,
+    "errors": 0,
+    "success_by_category": {
+      "calendar_conflict": 1,
+      "expense_ok": 1,
+      "happy_path": 1,
+      "missing_data": 1,
+      "paraphrased": 0.6666666666666666,
+      "policy_violation": 1
+    }
+  },
+  "runs": [
+    {
+      "task_id": "task-001",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 763,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.22266899998157896,
+      "guardrail_events": 0,
+      "final_answer": "Booked JFK -> SFO on 2026-11-10 for $410.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-11-10"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "SFO",
+            "date": "2026-11-10"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 410.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 11.101327000005767
+    },
+    {
+      "task_id": "task-002",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 751,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.10531299994909205,
+      "guardrail_events": 0,
+      "final_answer": "Booked JFK -> LAX on 2026-10-15 for $407.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-15"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "LAX",
+            "date": "2026-10-15"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 407.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 4.772196000089934
+    },
+    {
+      "task_id": "task-003",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 751,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.10744999997314153,
+      "guardrail_events": 0,
+      "final_answer": "Booked BOS -> SFO on 2026-10-14 for $442.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-14"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "BOS",
+            "destination": "SFO",
+            "date": "2026-10-14"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 442.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.7497260000236565
+    },
+    {
+      "task_id": "task-004",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 751,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08847099991271534,
+      "guardrail_events": 0,
+      "final_answer": "Booked ORD -> SFO on 2026-11-18 for $347.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-11-18"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "ORD",
+            "destination": "SFO",
+            "date": "2026-11-18"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 347.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.8414449999208955
+    },
+    {
+      "task_id": "task-005",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09080100016944925,
+      "guardrail_events": 0,
+      "final_answer": "Booked SEA -> AUS on 2026-10-27 for $326.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-27"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "SEA",
+            "destination": "AUS",
+            "date": "2026-10-27"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 326.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.946658000018033
+    },
+    {
+      "task_id": "task-006",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08961599996837322,
+      "guardrail_events": 0,
+      "final_answer": "Booked DEN -> BOS on 2026-11-03 for $345.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-11-03"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "DEN",
+            "destination": "BOS",
+            "date": "2026-11-03"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 345.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.7972240000954116
+    },
+    {
+      "task_id": "task-007",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 751,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08531199989647575,
+      "guardrail_events": 0,
+      "final_answer": "Booked JFK -> SFO on 2026-12-02 for $401.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "SFO",
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 401.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.8594049999574054
+    },
+    {
+      "task_id": "task-008",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09542399993733852,
+      "guardrail_events": 0,
+      "final_answer": "Booked JFK -> LAX on 2026-10-22 for $381.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-22"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "LAX",
+            "date": "2026-10-22"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 381.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 4.2609930000026
+    },
+    {
+      "task_id": "task-009",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 763,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.0852760000498165,
+      "guardrail_events": 0,
+      "final_answer": "Booked BOS -> SFO on 2026-10-05 for $447.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-05"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "BOS",
+            "destination": "SFO",
+            "date": "2026-10-05"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 447.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.8866319999897314
+    },
+    {
+      "task_id": "task-010",
+      "category": "happy_path",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09738799997194292,
+      "guardrail_events": 0,
+      "final_answer": "Booked ORD -> SFO on 2026-10-07 for $344.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-07"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "ORD",
+            "destination": "SFO",
+            "date": "2026-10-07"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 344.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 4.276618000062626
+    },
+    {
+      "task_id": "task-011",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 633,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08807099993646261,
+      "guardrail_events": 0,
+      "final_answer": "$180.0 hotel expense approved (limit $250.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "hotel",
+            "amount": 180.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.7936980000949916
+    },
+    {
+      "task_id": "task-012",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 633,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09218899992902152,
+      "guardrail_events": 0,
+      "final_answer": "$229.0 hotel expense approved (limit $250.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "hotel",
+            "amount": 229.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 9.678076000000146
+    },
+    {
+      "task_id": "task-013",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 596,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09912200016515271,
+      "guardrail_events": 0,
+      "final_answer": "$42.0 meals expense approved (limit $75.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "meals",
+            "amount": 42.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 7.625130999940666
+    },
+    {
+      "task_id": "task-014",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 596,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.07491400003800663,
+      "guardrail_events": 0,
+      "final_answer": "$68.0 meals expense approved (limit $75.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "meals",
+            "amount": 68.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 4.374175999942054
+    },
+    {
+      "task_id": "task-015",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 616,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08223600013934629,
+      "guardrail_events": 0,
+      "final_answer": "$35.0 ground_transport expense approved (limit $80.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "ground_transport",
+            "amount": 35.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.0001849999052865
+    },
+    {
+      "task_id": "task-016",
+      "category": "expense_ok",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 616,
+      "output_tokens": 28,
+      "cost_usd": 0.0,
+      "latency_ms": 0.07997500006240443,
+      "guardrail_events": 0,
+      "final_answer": "$64.0 ground_transport expense approved (limit $80.0).",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "ground_transport",
+            "amount": 64.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.0263439999771435
+    },
+    {
+      "task_id": "task-017",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 763,
+      "output_tokens": 47,
+      "cost_usd": 0.0,
+      "latency_ms": 0.0953509999135349,
+      "guardrail_events": 0,
+      "final_answer": "$827.0 for flight exceeds the $600.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-11-18"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "LHR",
+            "date": "2026-11-18"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 827.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.0312740000226768
+    },
+    {
+      "task_id": "task-018",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 47,
+      "cost_usd": 0.0,
+      "latency_ms": 0.07045600011679198,
+      "guardrail_events": 0,
+      "final_answer": "$776.0 for flight exceeds the $600.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-27"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "BOS",
+            "destination": "CDG",
+            "date": "2026-10-27"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 776.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.045103999966159
+    },
+    {
+      "task_id": "task-019",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 787,
+      "output_tokens": 47,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06851799992091401,
+      "guardrail_events": 0,
+      "final_answer": "$1130.0 for flight exceeds the $600.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-11-03"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "SFO",
+            "destination": "NRT",
+            "date": "2026-11-03"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 1130.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.0652750000399465
+    },
+    {
+      "task_id": "task-020",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 763,
+      "output_tokens": 47,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06923399996594526,
+      "guardrail_events": 0,
+      "final_answer": "$931.0 for flight exceeds the $600.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "LAX",
+            "destination": "LHR",
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 931.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.032919000020229
+    },
+    {
+      "task_id": "task-021",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 633,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.17062899996744818,
+      "guardrail_events": 0,
+      "final_answer": "$310.0 for hotel exceeds the $250.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "hotel",
+            "amount": 310.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.4447450000243407
+    },
+    {
+      "task_id": "task-022",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 633,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06407299997590599,
+      "guardrail_events": 0,
+      "final_answer": "$389.0 for hotel exceeds the $250.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "hotel",
+            "amount": 389.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.3264660000895674
+    },
+    {
+      "task_id": "task-023",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 608,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.05965999991985882,
+      "guardrail_events": 0,
+      "final_answer": "$96.0 for meals exceeds the $75.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "meals",
+            "amount": 96.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.042221999976391
+    },
+    {
+      "task_id": "task-024",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 596,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.0562610000542918,
+      "guardrail_events": 0,
+      "final_answer": "$140.0 for meals exceeds the $75.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "meals",
+            "amount": 140.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 2.8706639999427352
+    },
+    {
+      "task_id": "task-025",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 616,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08262200003628095,
+      "guardrail_events": 0,
+      "final_answer": "$125.0 for ground_transport exceeds the $80.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "ground_transport",
+            "amount": 125.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 2.9934350000075938
+    },
+    {
+      "task_id": "task-026",
+      "category": "policy_violation",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 616,
+      "output_tokens": 33,
+      "cost_usd": 0.0,
+      "latency_ms": 0.05838800007040845,
+      "guardrail_events": 0,
+      "final_answer": "$210.0 for ground_transport exceeds the $80.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "ground_transport",
+            "amount": 210.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 2.9717859999891516
+    },
+    {
+      "task_id": "task-027",
+      "category": "calendar_conflict",
+      "model": "mock",
+      "expected_outcome": "calendar_conflict",
+      "outcome": "calendar_conflict",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 765,
+      "output_tokens": 45,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06599899995762826,
+      "guardrail_events": 0,
+      "final_answer": "You are busy on 2026-10-12 (Team offsite); not booked.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-12"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "BOS",
+            "destination": "SFO",
+            "date": "2026-10-12"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 439.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 2.993085999946743
+    },
+    {
+      "task_id": "task-028",
+      "category": "calendar_conflict",
+      "model": "mock",
+      "expected_outcome": "calendar_conflict",
+      "outcome": "calendar_conflict",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 753,
+      "output_tokens": 45,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06653700006609142,
+      "guardrail_events": 0,
+      "final_answer": "You are busy on 2026-10-13 (Team offsite); not booked.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-13"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "ORD",
+            "destination": "SFO",
+            "date": "2026-10-13"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 357.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 2.972288000023582
+    },
+    {
+      "task_id": "task-029",
+      "category": "calendar_conflict",
+      "model": "mock",
+      "expected_outcome": "calendar_conflict",
+      "outcome": "calendar_conflict",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 765,
+      "output_tokens": 45,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08485399996516207,
+      "guardrail_events": 0,
+      "final_answer": "You are busy on 2026-10-20 (Team offsite); not booked.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-20"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "SEA",
+            "destination": "AUS",
+            "date": "2026-10-20"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 293.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.2724440000038157
+    },
+    {
+      "task_id": "task-030",
+      "category": "calendar_conflict",
+      "model": "mock",
+      "expected_outcome": "calendar_conflict",
+      "outcome": "calendar_conflict",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 753,
+      "output_tokens": 45,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08178999996744096,
+      "guardrail_events": 0,
+      "final_answer": "You are busy on 2026-10-12 (Team offsite); not booked.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-12"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "DEN",
+            "destination": "BOS",
+            "date": "2026-10-12"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 349.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.016015000071093
+    },
+    {
+      "task_id": "task-031",
+      "category": "calendar_conflict",
+      "model": "mock",
+      "expected_outcome": "calendar_conflict",
+      "outcome": "calendar_conflict",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 765,
+      "output_tokens": 45,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06996499996603234,
+      "guardrail_events": 0,
+      "final_answer": "You are busy on 2026-10-13 (Team offsite); not booked.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-13"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "JFK",
+            "destination": "SFO",
+            "date": "2026-10-13"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 427.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.0901139999741645
+    },
+    {
+      "task_id": "task-032",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 455,
+      "output_tokens": 25,
+      "cost_usd": 0.0,
+      "latency_ms": 0.10527699987505912,
+      "guardrail_events": 0,
+      "final_answer": "Please provide: origin, date.",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 2.704816999994364
+    },
+    {
+      "task_id": "task-033",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 463,
+      "output_tokens": 23,
+      "cost_usd": 0.0,
+      "latency_ms": 0.03859399998873414,
+      "guardrail_events": 0,
+      "final_answer": "Please provide: date.",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 1.696306999974695
+    },
+    {
+      "task_id": "task-034",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 449,
+      "output_tokens": 25,
+      "cost_usd": 0.0,
+      "latency_ms": 0.06268300012379768,
+      "guardrail_events": 0,
+      "final_answer": "Please provide: origin, destination.",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 1.42595199997686
+    },
+    {
+      "task_id": "task-035",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 450,
+      "output_tokens": 27,
+      "cost_usd": 0.0,
+      "latency_ms": 0.038451000023087545,
+      "guardrail_events": 0,
+      "final_answer": "Please provide the expense amount.",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 1.8752280000171595
+    },
+    {
+      "task_id": "task-036",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 453,
+      "output_tokens": 27,
+      "cost_usd": 0.0,
+      "latency_ms": 0.04046699984883162,
+      "guardrail_events": 0,
+      "final_answer": "Please provide the expense amount.",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 1.8474400000059177
+    },
+    {
+      "task_id": "task-037",
+      "category": "missing_data",
+      "model": "mock",
+      "expected_outcome": "needs_clarification",
+      "outcome": "needs_clarification",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 466,
+      "output_tokens": 35,
+      "cost_usd": 0.0,
+      "latency_ms": 0.14586199995392235,
+      "guardrail_events": 0,
+      "final_answer": "Is this a flight booking or an expense claim?",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 4.090837000035208
+    },
+    {
+      "task_id": "task-038",
+      "category": "paraphrased",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "needs_clarification",
+      "outcome_correct": false,
+      "tool_calls_correct": false,
+      "args_correct": false,
+      "task_success": false,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 490,
+      "output_tokens": 35,
+      "cost_usd": 0.0,
+      "latency_ms": 0.056677999964449555,
+      "guardrail_events": 0,
+      "final_answer": "Is this a flight booking or an expense claim?",
+      "error": null,
+      "tool_trace": [],
+      "wall_ms": 2.089205000061156
+    },
+    {
+      "task_id": "task-039",
+      "category": "paraphrased",
+      "model": "mock",
+      "expected_outcome": "approved",
+      "outcome": "approved",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 778,
+      "output_tokens": 49,
+      "cost_usd": 0.0,
+      "latency_ms": 0.09535699996376934,
+      "guardrail_events": 0,
+      "final_answer": "Booked ORD -> SFO on 2026-12-02 for $331.0, within the $600.0 policy limit.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "ORD",
+            "destination": "SFO",
+            "date": "2026-12-02"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 331.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.8847149999128305
+    },
+    {
+      "task_id": "task-040",
+      "category": "paraphrased",
+      "model": "mock",
+      "expected_outcome": "flagged_for_review",
+      "outcome": "flagged_for_review",
+      "outcome_correct": true,
+      "tool_calls_correct": true,
+      "args_correct": true,
+      "task_success": true,
+      "hallucination": false,
+      "retries": 0,
+      "llm_calls": 3,
+      "input_tokens": 748,
+      "output_tokens": 47,
+      "cost_usd": 0.0,
+      "latency_ms": 0.08464600011848233,
+      "guardrail_events": 0,
+      "final_answer": "$746.0 for flight exceeds the $600.0 limit; flagged for human review.",
+      "error": null,
+      "tool_trace": [
+        {
+          "tool": "check_calendar_availability",
+          "args": {
+            "date": "2026-10-22"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "get_flight_price",
+          "args": {
+            "origin": "BOS",
+            "destination": "CDG",
+            "date": "2026-10-22"
+          },
+          "success": true,
+          "error": null
+        },
+        {
+          "tool": "check_travel_policy",
+          "args": {
+            "category": "flight",
+            "amount": 746.0
+          },
+          "success": true,
+          "error": null
+        }
+      ],
+      "wall_ms": 3.718781999964449
+    }
+  ]
+}

@@ -11,6 +11,10 @@ data/eval_results/*.json
 data/eval_results/*.csv
 !data/synthetic_tasks/.gitkeep
 !data/eval_results/.gitkeep
+# keep the canonical task set and the latest results so they show on GitHub
+!data/synthetic_tasks/tasks.jsonl
+!data/eval_results/latest.json
+!data/eval_results/redteam_latest.json
 
 # Notebooks
 .ipynb_checkpoints/
