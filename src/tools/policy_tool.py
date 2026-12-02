@@ -25,12 +25,13 @@ _POLICY_PATH = Path(__file__).resolve().parents[1] / "data" / "policy_docs" / "t
 # Per-category spend ceilings, mirrored from the policy doc so
 # `check_travel_policy` can return a hard allow/deny signal in addition to
 # the retrieved policy text (used by the Week 4 tool-call-correctness scorer).
-_CATEGORY_LIMITS = {
+CATEGORY_LIMITS = {
     "flight": 600.00,
     "hotel": 250.00,
     "meals": 75.00,
     "ground_transport": 80.00,
 }
+_CATEGORY_LIMITS = CATEGORY_LIMITS  # backwards-compatible alias
 
 
 def _chunk_policy(text: str) -> list[str]:
@@ -66,8 +67,9 @@ def check_travel_policy(category: str, amount: float) -> dict[str, Any]:
     Returns:
         {"category", "amount", "limit", "within_policy": bool, "policy_excerpt": str}
     """
-    category = category.lower().strip()
-    limit = _CATEGORY_LIMITS.get(category)
+    category = str(category).lower().strip()
+    amount = float(amount)
+    limit = CATEGORY_LIMITS.get(category)
     excerpts = _retrieve(f"{category} spending limit policy")
 
     if limit is None:

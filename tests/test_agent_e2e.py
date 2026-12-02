@@ -1,6 +1,6 @@
 """
-End-to-end smoke tests for the Week 1 agent graph, run entirely offline via
-MockLLMClient so CI (Week 7) doesn't need API credentials for this test.
+End-to-end tests for the agent graph, run entirely offline via MockLLMClient
+so CI doesn't need API credentials.
 """
 
 import os
@@ -53,3 +53,30 @@ def test_unknown_tool_is_reported_not_silently_dropped():
     out = tool_executor_node(state)
     assert out["tool_results"][0]["success"] is False
     assert out["tool_results"][0]["error"] == "unknown_tool"
+
+
+def test_outcomes_for_each_task_type():
+    from src.agent.graph import initial_state
+    from src.agent.llm_client import MockLLMClient
+
+    cases = {
+        "Book a flight from JFK to SFO on 2026-10-14.": "approved",
+        "Book a flight from JFK to LHR on 2026-10-14.": "flagged_for_review",
+        "Book a flight from BOS to SFO on 2026-10-12.": "calendar_conflict",
+        "Please reimburse a hotel stay of $229 per night.": "approved",
+        "Expense a client dinner for $140.": "flagged_for_review",
+        "Book me a flight to SFO next Tuesday.": "needs_clarification",
+    }
+    app = build_graph(client=MockLLMClient())
+    for task, expected in cases.items():
+        assert app.invoke(initial_state(task))["outcome"] == expected, task
+
+
+def test_policy_amount_is_resolved_from_quoted_fare():
+    from src.agent.graph import initial_state
+    from src.agent.llm_client import MockLLMClient
+
+    out = build_graph(client=MockLLMClient()).invoke(
+        initial_state("Book a flight from JFK to SFO on 2026-10-14."))
+    price = out["tool_results"][1]["output"]["price_usd"]
+    assert out["tool_results"][2]["args"]["amount"] == price

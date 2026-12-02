@@ -1,19 +1,58 @@
-# WEEK 7 (stub — not yet implemented in this snapshot).
-#
-# Planned scope: run pytest (offline/mock tests) plus a small subset of the
-# Week 4 eval harness on every push, failing the build if task success rate
-# drops below a set threshold vs. the last known-good baseline.
-# See README.md > Roadmap.
-#
-# name: eval-ci
-# on: [push, pull_request]
-# jobs:
-#   test:
-#     runs-on: ubuntu-latest
-#     steps:
-#       - uses: actions/checkout@v4
-#       - uses: actions/setup-python@v5
-#         with: { python-version: "3.12" }
-#       - run: pip install -r requirements.txt
-#       - run: pytest tests/ -v
-#       - run: python -m src.eval.harness --subset ci_smoke --fail-under 0.80
+# Eval-as-CI: offline tests + mock benchmark + red-team catch-rate gate.
+# Needs no API keys. The 3-backend benchmark runs only when triggered manually
+# and the repo has ANTHROPIC_API_KEY / OPENAI_API_KEY / GROQ_API_KEY secrets.
+name: eval-ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_backends:
+        description: "Also run the Claude / GPT / Llama benchmark (uses API credits)"
+        type: boolean
+        default: false
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit + end-to-end tests (MockLLMClient)
+        run: pytest tests/ -v
+      - name: Generate the 40 synthetic tasks
+        run: python -m src.generator.task_generator
+      - name: Mock benchmark gate
+        run: python -m src.eval.harness --models mock --fail-under 0.75
+      - name: Red-team guardrail gate
+        run: python -m src.redteam.adversarial_cases --fail-under 0.65
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-offline
+          path: data/eval_results/
+
+  backends:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_backends
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 3-backend benchmark
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --workers 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-backends
+          path: data/eval_results/
