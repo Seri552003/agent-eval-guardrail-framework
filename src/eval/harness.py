@@ -12,6 +12,10 @@ Usage:
     # same, and write the results table into README.md:
     python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme
 
+    # no credit card for OpenAI? GPT via Groq (same key as Llama) or GitHub Models:
+    python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme
+    python -m src.eval.harness --models gpt-4o-mini-github
+
     # ablation: no verifier/retry loop
     python -m src.eval.harness --models claude-haiku --no-verifier
 
@@ -46,6 +50,8 @@ RESULTS_DIR = Path(__file__).resolve().parents[2] / "data" / "eval_results"
 README = Path(__file__).resolve().parents[2] / "README.md"
 README_START, README_END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 DISPLAY_NAMES = {"claude-haiku": "Claude Haiku 4.5", "gpt-4o-mini": "GPT-4o-mini",
+                 "gpt-oss-20b": "GPT-OSS 20B (Groq)",
+                 "gpt-4o-mini-github": "GPT-4o-mini (GitHub Models)",
                  "llama-3.1-8b": "Llama 3.1 8B (Groq)", "mock": "Mock (offline)"}
 
 

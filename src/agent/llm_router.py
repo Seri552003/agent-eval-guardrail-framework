@@ -6,9 +6,15 @@ so `nodes.py` runs unmodified against Claude, GPT, or Llama. Token counts come
 from each provider's usage field, so cost is computed from real usage x the
 per-token prices in MODEL_REGISTRY.
 
-PRICES CHANGE. The numbers below are USD per 1M tokens and are the values this
-project was benchmarked with; check each provider's pricing page and update
-them before reporting cost numbers.
+PRICES CHANGE. The numbers below are USD per 1M tokens; check each provider's
+pricing page and update them before reporting cost numbers.
+
+GPT without an OpenAI billing account (both need no credit card):
+  gpt-oss-20b         OpenAI's open-weight GPT model, served by Groq (same GROQ_API_KEY as Llama)
+  gpt-4o-mini-github  GPT-4o-mini through GitHub Models (free tier, rate-limited,
+                      GITHUB_MODELS_TOKEN = a GitHub token with the "Models" read permission).
+                      Its cost column uses OpenAI's list price so it stays comparable;
+                      the free tier itself is not billed.
 """
 
 from __future__ import annotations
@@ -28,7 +34,7 @@ from src.agent.llm_client import (
 @dataclass(frozen=True)
 class ModelSpec:
     key: str
-    provider: str            # "anthropic" | "openai" | "groq" | "mock"
+    provider: str            # "anthropic" | "openai" | "groq" | "github" | "mock"
     model_id: str
     env_var: str | None      # API key env var (None for mock)
     input_price_per_m: float
@@ -48,22 +54,35 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         "llama-3.1-8b", "groq",
         os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),
         "GROQ_API_KEY", 0.05, 0.08),
+    "gpt-oss-20b": ModelSpec(
+        "gpt-oss-20b", "groq",
+        os.environ.get("GROQ_GPT_MODEL", "openai/gpt-oss-20b"),
+        "GROQ_API_KEY", 0.10, 0.50),
+    "gpt-4o-mini-github": ModelSpec(
+        "gpt-4o-mini-github", "github",
+        os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini"),
+        "GITHUB_MODELS_TOKEN", 0.15, 0.60),
     "mock": ModelSpec("mock", "mock", "mock-llm", None, 0.0, 0.0),
 }
 
 REAL_BACKENDS = ("claude-haiku", "gpt-4o-mini", "llama-3.1-8b")
+# no-credit-card line-up: Claude (Anthropic) + GPT (open-weight, Groq) + Llama (Groq)
+CARD_FREE_BACKENDS = ("claude-haiku", "gpt-oss-20b", "llama-3.1-8b")
+GITHUB_MODELS_URL = os.environ.get("GITHUB_MODELS_URL", "https://models.github.ai/inference")
 
 
 class _OpenAICompatibleClient(BaseLLMClient):
     """Chat Completions client; OpenAI and Groq share this API shape."""
 
     def __init__(self, sdk_client, model: str, model_key: str,
-                 max_tokens: int = 1024, temperature: float = 0.0):
+                 max_tokens: int = 1024, temperature: float = 0.0,
+                 extra_params: dict | None = None):
         self._client = sdk_client
         self.model = model
         self.model_key = model_key
         self.max_tokens = max_tokens
         self.temperature = temperature
+        self.extra_params = extra_params or {}
 
     def complete(self, system: str, user: str) -> LLMResponse:
         start = time.perf_counter()
@@ -73,6 +92,7 @@ class _OpenAICompatibleClient(BaseLLMClient):
             temperature=self.temperature,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
+            **self.extra_params,
         )
         latency_ms = (time.perf_counter() - start) * 1000
         usage = resp.usage
@@ -92,15 +112,32 @@ class OpenAILLMClient(_OpenAICompatibleClient):
 
 
 class GroqLLMClient(_OpenAICompatibleClient):
-    def __init__(self, model: str = "llama-3.1-8b-instant", **kw):
+    def __init__(self, model: str = "llama-3.1-8b-instant", model_key: str = "llama-3.1-8b", **kw):
         from groq import Groq
-        super().__init__(Groq(api_key=_require_key("GROQ_API_KEY")), model, "llama-3.1-8b", **kw)
+        if "gpt-oss" in model:
+            # reasoning model: keep reasoning short so it doesn't eat the output budget
+            kw.setdefault("max_tokens", 4096)
+            kw.setdefault("extra_params", {"reasoning_effort": "low"})
+        super().__init__(Groq(api_key=_require_key("GROQ_API_KEY")), model, model_key, **kw)
+
+
+class GitHubModelsLLMClient(_OpenAICompatibleClient):
+    """GPT models through GitHub Models' OpenAI-compatible endpoint (no billing account needed)."""
+
+    def __init__(self, model: str = "openai/gpt-4o-mini", model_key: str = "gpt-4o-mini-github", **kw):
+        from openai import OpenAI
+        sdk = OpenAI(base_url=GITHUB_MODELS_URL, api_key=_require_key("GITHUB_MODELS_TOKEN"))
+        super().__init__(sdk, model, model_key, **kw)
 
 
 class RetryingClient(BaseLLMClient):
-    """Retries transient API errors (rate limits, timeouts) with exponential backoff."""
+    """Retries transient API errors (rate limits, timeouts) with exponential backoff.
 
-    def __init__(self, inner: BaseLLMClient, attempts: int = 4, base_delay: float = 1.0):
+    Defaults wait 2+4+8+16+32 s (about a minute) before giving up, which rides out
+    per-minute rate limits on free tiers (Groq, GitHub Models).
+    """
+
+    def __init__(self, inner: BaseLLMClient, attempts: int = 6, base_delay: float = 2.0):
         self.inner = inner
         self.model = inner.model
         self.model_key = inner.model_key
@@ -143,7 +180,9 @@ def get_client(model_key: str, retry: bool = True) -> BaseLLMClient:
     elif spec.provider == "openai":
         client = OpenAILLMClient(model=spec.model_id)
     elif spec.provider == "groq":
-        client = GroqLLMClient(model=spec.model_id)
+        client = GroqLLMClient(model=spec.model_id, model_key=spec.key)
+    elif spec.provider == "github":
+        client = GitHubModelsLLMClient(model=spec.model_id, model_key=spec.key)
     else:
         raise ValueError(f"Unsupported provider {spec.provider!r}")
 

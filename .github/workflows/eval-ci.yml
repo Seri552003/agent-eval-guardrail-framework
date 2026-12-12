@@ -1,6 +1,7 @@
 # Eval-as-CI: offline tests + mock benchmark + red-team catch-rate gate.
 # Needs no API keys. The 3-backend benchmark runs only when triggered manually
-# and the repo has ANTHROPIC_API_KEY / OPENAI_API_KEY / GROQ_API_KEY secrets.
+# and the repo has ANTHROPIC_API_KEY and GROQ_API_KEY secrets (GPT runs as gpt-oss-20b
+# on Groq, so no OpenAI billing account is needed).
 name: eval-ci
 
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       run_backends:
-        description: "Also run the Claude / GPT / Llama benchmark (uses API credits)"
+        description: "Also run the Claude / GPT / Llama benchmark (uses Anthropic credits)"
         type: boolean
         default: false
 
@@ -49,9 +50,8 @@ jobs:
       - name: 3-backend benchmark
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --workers 4
+        run: python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --workers 2
       - uses: actions/upload-artifact@v4
         with:
           name: eval-results-backends

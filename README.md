@@ -17,7 +17,7 @@ backends are used only when you ask for them.
 |---|---|---|
 | **Agent** | `src/agent/` | LangGraph state machine: `input_guard → planner → tool_executor → verifier → responder → output_guard`. The verifier sends failures back to the planner, with feedback, up to `MAX_RETRIES=2`. |
 | **Tools** | `src/tools/` | Deterministic mocks: calendar availability, flight pricing, and a policy lookup that uses **scikit-learn TF-IDF** retrieval over `travel_policy.md`. |
-| **LLM router** | `src/agent/llm_router.py` | One `BaseLLMClient` interface for Claude (Anthropic), GPT-4o-mini (OpenAI), Llama 3.1 8B (Groq) and the mock. Tracks real token usage and computes cost. |
+| **LLM router** | `src/agent/llm_router.py` | One `BaseLLMClient` interface for Claude (Anthropic), GPT (GPT-4o-mini via OpenAI or GitHub Models, or GPT-OSS 20B via Groq), Llama 3.1 8B (Groq) and the mock. Tracks real token usage and computes cost. |
 | **Task generator** | `src/generator/task_generator.py` | 40 labeled synthetic tasks. Labels are computed with the same tools the agent uses. |
 | **Eval harness** | `src/eval/` | Runs every task on every backend and scores task success, outcome accuracy, tool-call accuracy, hallucination, retries, cost and latency. |
 | **Guardrails** | `src/guardrails/guardrail_layer.py` | Input filter, tool-argument schema check, tool-output injection scan, hard policy gate, and output PII filter. |
@@ -67,16 +67,33 @@ pytest tests/ -v                                       # 41 offline tests, no AP
 | `python run_agent.py --task "..." --model gpt-4o-mini` | One task on a real backend |
 | `python -m src.generator.task_generator` | Writes the 40 tasks to `data/synthetic_tasks/tasks.jsonl` |
 | `python -m src.eval.harness --models mock` | Offline benchmark |
-| `python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme` | 3-backend benchmark (needs keys in `.env`); writes the results table into this README |
+| `python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme` | 3-backend benchmark with no OpenAI card needed (keys in `.env`); writes the results table into this README |
 | `python -m src.eval.harness --models claude-haiku --no-verifier` | Ablation without the verifier loop |
 | `python -m src.redteam.adversarial_cases` | Red-team suite against the guardrails |
 | `streamlit run src/dashboard/app.py` | Dashboard |
 
-To run the real backends, copy `.env.example` to `.env` and set
-`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY`. The harness skips
-any backend whose key is missing. Token prices live in `MODEL_REGISTRY` in
-`llm_router.py`. Check them against each provider's pricing page before you
-report cost numbers.
+To run the real backends, copy `.env.example` to `.env` and add the keys for
+the models you want. The harness skips any backend whose key is missing.
+
+| Model key | Model | Key in `.env` | Needs a card? |
+|---|---|---|---|
+| `claude-haiku` | Claude Haiku 4.5 (Anthropic) | `ANTHROPIC_API_KEY` | prepaid credits |
+| `gpt-4o-mini` | GPT-4o-mini (OpenAI) | `OPENAI_API_KEY` | yes, prepaid credits |
+| `gpt-oss-20b` | GPT-OSS 20B, OpenAI's open-weight model (Groq) | `GROQ_API_KEY` | no, free tier |
+| `gpt-4o-mini-github` | GPT-4o-mini (GitHub Models) | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
+| `llama-3.1-8b` | Llama 3.1 8B (Groq) | `GROQ_API_KEY` | no, free tier |
+
+Without an OpenAI billing account, this runs all three model families with
+only an Anthropic key and a free Groq key:
+
+```bash
+python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme
+```
+
+Free tiers have per-minute limits. The client waits and retries for about a
+minute on a rate-limit error; if runs still fail, use `--workers 1`. Token
+prices live in `MODEL_REGISTRY` in `llm_router.py`. Check them against each
+provider's pricing page before you report cost numbers.
 
 ## Benchmark: 40 synthetic tasks
 
@@ -101,16 +118,16 @@ Run the benchmark with `--update-readme` and the harness fills this table in
 from that run:
 
 ```bash
-python -m src.eval.harness --models claude-haiku,gpt-4o-mini,llama-3.1-8b --update-readme
+python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme
 ```
 
 <!-- RESULTS:START -->
-_Not run yet: needs `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `GROQ_API_KEY` in `.env`._
+_Not run yet: needs `ANTHROPIC_API_KEY` and `GROQ_API_KEY` in `.env` (plus `OPENAI_API_KEY` for OpenAI-hosted GPT-4o-mini)._
 
 | Backend | Task success | Tool-call acc. | Cost / task | Cost / success | p95 latency |
 |---|---|---|---|---|---|
 | Claude Haiku 4.5 | pending | | | | |
-| GPT-4o-mini | pending | | | | |
+| GPT (GPT-OSS 20B or GPT-4o-mini) | pending | | | | |
 | Llama 3.1 8B (Groq) | pending | | | | |
 <!-- RESULTS:END -->
 

@@ -22,6 +22,8 @@ runs against Claude, GPT, Llama or the mock.
 | `claude-haiku` | Anthropic | `claude-haiku-4-5-20251001` | `ANTHROPIC_API_KEY` |
 | `gpt-4o-mini` | OpenAI | `gpt-4o-mini` | `OPENAI_API_KEY` |
 | `llama-3.1-8b` | Groq | `llama-3.1-8b-instant` | `GROQ_API_KEY` |
+| `gpt-oss-20b` | Groq | `openai/gpt-oss-20b` | `GROQ_API_KEY` |
+| `gpt-4o-mini-github` | GitHub Models | `openai/gpt-4o-mini` | `GITHUB_MODELS_TOKEN` |
 | `mock` | local | `mock-llm` | none |
 
 All backends run at temperature 0, behind `RetryingClient` (exponential

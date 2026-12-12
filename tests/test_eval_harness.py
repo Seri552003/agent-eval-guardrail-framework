@@ -80,3 +80,41 @@ def test_update_readme_without_markers_is_a_no_op(tmp_path):
     readme.write_text("no markers here\n")
     assert not update_readme(run_eval(["mock"], generate_tasks()[:1]), readme)
     assert readme.read_text() == "no markers here\n"
+
+
+def test_card_free_gpt_backends_are_registered(monkeypatch):
+    from src.agent.llm_router import CARD_FREE_BACKENDS, MODEL_REGISTRY, get_client
+
+    assert MODEL_REGISTRY["gpt-oss-20b"].env_var == "GROQ_API_KEY"
+    assert MODEL_REGISTRY["gpt-4o-mini-github"].env_var == "GITHUB_MODELS_TOKEN"
+    assert set(CARD_FREE_BACKENDS) <= set(MODEL_REGISTRY)
+
+    monkeypatch.setenv("GROQ_API_KEY", "dummy")
+    monkeypatch.setenv("GITHUB_MODELS_TOKEN", "dummy")
+    oss = get_client("gpt-oss-20b").inner
+    assert oss.model_key == "gpt-oss-20b"
+    assert oss.extra_params == {"reasoning_effort": "low"}
+    gh = get_client("gpt-4o-mini-github").inner
+    assert "models.github.ai" in str(gh._client.base_url)
+
+
+def test_openai_compatible_client_passes_extra_params_and_reads_usage():
+    from types import SimpleNamespace as NS
+
+    from src.agent.llm_router import _OpenAICompatibleClient
+
+    seen = {}
+
+    class FakeCompletions:
+        @staticmethod
+        def create(**kwargs):
+            seen.update(kwargs)
+            return NS(choices=[NS(message=NS(content='{"passed": true}'))],
+                      usage=NS(prompt_tokens=120, completion_tokens=7))
+
+    sdk = NS(chat=NS(completions=FakeCompletions))
+    client = _OpenAICompatibleClient(sdk, "openai/gpt-oss-20b", "gpt-oss-20b",
+                                     extra_params={"reasoning_effort": "low"})
+    resp = client.complete("sys", "user")
+    assert seen["reasoning_effort"] == "low"
+    assert (resp.input_tokens, resp.output_tokens) == (120, 7)
