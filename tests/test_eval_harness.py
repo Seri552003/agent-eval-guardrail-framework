@@ -273,3 +273,17 @@ def test_update_readme_refuses_runs_with_crashes(tmp_path, monkeypatch, capsys):
 
     assert h.main(args + ["--allow-crashes"]) == 0
     assert "pending" not in readme.read_text()
+
+
+def test_non_json_api_response_gives_a_readable_error():
+    from types import SimpleNamespace as NS
+
+    import pytest
+
+    from src.agent.llm_router import _OpenAICompatibleClient
+
+    sdk = NS(base_url="https://models.github.ai/inference/",
+             chat=NS(completions=NS(create=lambda **k: "<html>Access denied</html>")))
+    client = _OpenAICompatibleClient(sdk, "meta/x", "llama-3.1-8b")
+    with pytest.raises(RuntimeError, match="non-JSON response.*Access denied"):
+        client.complete("s", "u")

@@ -103,6 +103,13 @@ class _OpenAICompatibleClient(BaseLLMClient):
             **self.extra_params,
         )
         latency_ms = (time.perf_counter() - start) * 1000
+        if not hasattr(resp, "choices"):
+            # The SDK returns the raw body when the server doesn't send JSON
+            # (an HTML error page, a proxy block, a wrong endpoint URL).
+            raise RuntimeError(
+                f"{self.model_key}: the API at {getattr(self._client, 'base_url', '?')} returned "
+                f"a non-JSON response, so it is likely a wrong URL, blocked network or service "
+                f"error. Start of response: {str(resp)[:300]!r}")
         usage = resp.usage
         return LLMResponse(
             text=resp.choices[0].message.content or "",
