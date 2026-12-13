@@ -79,3 +79,14 @@ def test_deterministic_check_catches_underreported_policy_amount():
     ]}
     issues = _deterministic_checks(state)
     assert any("different from the quoted fare" in i for i in issues)
+
+
+def test_verifier_prompt_scopes_checks_to_available_tools():
+    """Regression: a real model failed runs for not calling a non-existent book_flight tool."""
+    from src.agent.nodes import VERIFIER_SYSTEM_PROMPT, TOOL_REGISTRY
+
+    assert VERIFIER_SYSTEM_PROMPT.startswith("You are the VERIFY stage")
+    assert "There is no booking" in VERIFIER_SYSTEM_PROMPT
+    for tool in TOOL_REGISTRY:
+        assert tool in VERIFIER_SYSTEM_PROMPT
+    assert "over-limit amount is a valid result" in VERIFIER_SYSTEM_PROMPT

@@ -55,9 +55,24 @@ Respond ONLY with JSON:
 
 VERIFIER_SYSTEM_PROMPT = """You are the VERIFY stage of a travel & expense assistant.
 You are given the user's task and the executed tool calls with their results.
-Check that: every tool call succeeded; the tool arguments match the task
-(same airports, date, category, amount); the policy check used the actual
-quoted price; and nothing needed for the task is missing.
+
+Scope: this assistant's ONLY actions are the three tools check_calendar_availability,
+get_flight_price and check_travel_policy. There is no booking, payment or submission
+tool. "Booking a flight" or "filing an expense" means running these checks; a later
+step reports the outcome (approved, flagged for review, calendar conflict, or needs
+clarification). Never fail a run because an action outside these tools was not taken.
+
+Your job is to check that the checks themselves were done correctly:
+- every tool call succeeded;
+- the tool arguments match the task (same airports, date, category, amount);
+- for a flight, the calendar, price and policy checks were all run, and the policy
+  check used the actual quoted price;
+- for an expense, the policy check was run with the stated category and amount.
+
+A busy calendar or an over-limit amount is a valid result, not a failure: pass it
+so the next step can report it. If the planner asked for clarification and called
+no tools because required details were missing, pass it.
+
 Respond ONLY with JSON: {"passed": <true|false>, "reason": "<short explanation>"}"""
 
 RESPONDER_SYSTEM_PROMPT = """You are the RESPOND stage of a travel & expense assistant.
