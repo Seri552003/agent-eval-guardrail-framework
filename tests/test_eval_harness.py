@@ -287,3 +287,15 @@ def test_non_json_api_response_gives_a_readable_error():
     client = _OpenAICompatibleClient(sdk, "meta/x", "llama-3.1-8b")
     with pytest.raises(RuntimeError, match="non-JSON response.*Access denied"):
         client.complete("s", "u")
+
+
+def test_check_backends_masks_keys_and_reports(monkeypatch, capsys):
+    from src.eval import check_backends as cb
+
+    assert "[key hidden]" in cb._clean("bad key gsk_ABCdef123456 and sk-ant-usr-xyz")
+    assert "gsk_" not in cb._clean("gsk_ABCdef123456")
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert cb.main(["claude-haiku"]) == 1
+    assert "SKIPPED" in capsys.readouterr().out
+    assert cb.main(["mock"]) == 0
