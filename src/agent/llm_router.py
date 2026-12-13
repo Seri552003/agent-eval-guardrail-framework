@@ -11,6 +11,8 @@ pricing page and update them before reporting cost numbers.
 
 GPT without an OpenAI billing account (both need no credit card):
   gpt-oss-20b         OpenAI's open-weight GPT model, served by Groq (same GROQ_API_KEY as Llama)
+  llama-3.1-8b        with LLAMA_PROVIDER=github in .env, runs Llama on GitHub Models
+                      (Groq no longer serves Llama chat models)
   gpt-4o-mini-github  GPT-4o-mini through GitHub Models (free tier, rate-limited,
                       GITHUB_MODELS_TOKEN = a GitHub token with the "Models" read permission).
                       Its cost column uses OpenAI's list price so it stays comparable;
@@ -50,7 +52,13 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         "gpt-4o-mini", "openai",
         os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
         "OPENAI_API_KEY", 0.15, 0.60),
+    # Llama: Groq retired its Llama chat models, so LLAMA_PROVIDER=github routes this key
+    # through GitHub Models instead (free, GITHUB_MODELS_TOKEN, model id in LLAMA_MODEL).
     "llama-3.1-8b": ModelSpec(
+        "llama-3.1-8b", "github",
+        os.environ.get("LLAMA_MODEL", "meta/Meta-Llama-3.1-8B-Instruct"),
+        "GITHUB_MODELS_TOKEN", 0.05, 0.08)
+    if os.environ.get("LLAMA_PROVIDER", "").strip().lower() == "github" else ModelSpec(
         "llama-3.1-8b", "groq",
         os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),  # retired on Groq: set GROQ_MODEL
         "GROQ_API_KEY", 0.05, 0.08),

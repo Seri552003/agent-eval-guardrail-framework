@@ -81,10 +81,11 @@ the models you want. The harness skips any backend whose key is missing.
 | `gpt-4o-mini` | GPT-4o-mini (OpenAI) | `OPENAI_API_KEY` | yes, prepaid credits |
 | `gpt-oss-20b` | GPT-OSS 20B, OpenAI's open-weight model (Groq) | `GROQ_API_KEY` | no, free tier |
 | `gpt-4o-mini-github` | GPT-4o-mini (GitHub Models) | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
-| `llama-3.1-8b` | Llama 3.1 8B (Groq) | `GROQ_API_KEY` | no, free tier |
+| `llama-3.1-8b` | Llama 3.1 8B. Groq has retired its Llama chat models, so set `LLAMA_PROVIDER=github` to run it on GitHub Models | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
 
-Without an OpenAI billing account, this runs all three model families with
-only an Anthropic key and a free Groq key:
+Without an OpenAI billing account, this runs all three model families with an
+Anthropic key, a free Groq key (GPT-OSS) and a free GitHub Models token (Llama,
+with `LLAMA_PROVIDER=github` in `.env`):
 
 ```bash
 python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme

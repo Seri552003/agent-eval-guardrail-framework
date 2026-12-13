@@ -133,11 +133,14 @@ def write_results(result: dict[str, Any], out_dir: Path = RESULTS_DIR) -> Path:
 _DEFAULT_IDS = {"claude-haiku": "claude-haiku-4-5-20251001", "gpt-4o-mini": "gpt-4o-mini",
                 "gpt-oss-20b": "openai/gpt-oss-20b", "gpt-4o-mini-github": "openai/gpt-4o-mini",
                 "llama-3.1-8b": "llama-3.1-8b-instant"}
+_GITHUB_LLAMA_DEFAULT = "meta/Meta-Llama-3.1-8B-Instruct"
 
 
 def display_name(model_key: str, model_id: str | None) -> str:
     """Friendly name; shows the real model id when .env overrides the default one."""
     name = DISPLAY_NAMES.get(model_key, model_key)
+    if model_key == "llama-3.1-8b" and model_id == _GITHUB_LLAMA_DEFAULT:
+        return "Llama 3.1 8B (GitHub Models)"
     if model_id and model_key in _DEFAULT_IDS and model_id != _DEFAULT_IDS[model_key]:
         family = {"claude-haiku": "Claude", "llama-3.1-8b": "Llama"}.get(model_key, "GPT")
         return f"{family}: `{model_id}`"

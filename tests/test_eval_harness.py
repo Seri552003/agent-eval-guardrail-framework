@@ -189,3 +189,30 @@ def test_display_name_shows_overridden_model_id():
 
     assert display_name("llama-3.1-8b", "llama-3.1-8b-instant") == "Llama 3.1 8B (Groq)"
     assert display_name("llama-3.1-8b", "llama-3.3-70b-versatile") == "Llama: `llama-3.3-70b-versatile`"
+
+
+def test_llama_can_be_routed_to_github_models(monkeypatch):
+    import importlib
+
+    import src.agent.llm_router as router
+
+    monkeypatch.setenv("LLAMA_PROVIDER", "github")
+    monkeypatch.setenv("GITHUB_MODELS_TOKEN", "dummy")
+    monkeypatch.delenv("LLAMA_MODEL", raising=False)
+    try:
+        importlib.reload(router)
+        spec = router.MODEL_REGISTRY["llama-3.1-8b"]
+        assert (spec.provider, spec.env_var) == ("github", "GITHUB_MODELS_TOKEN")
+        client = router.get_client("llama-3.1-8b").inner
+        assert type(client).__name__ == "GitHubModelsLLMClient"
+        assert client.model_key == "llama-3.1-8b"
+    finally:
+        monkeypatch.delenv("LLAMA_PROVIDER")
+        importlib.reload(router)
+    assert router.MODEL_REGISTRY["llama-3.1-8b"].provider == "groq"
+
+
+def test_github_llama_display_name():
+    from src.eval.harness import display_name
+
+    assert display_name("llama-3.1-8b", "meta/Meta-Llama-3.1-8B-Instruct") == "Llama 3.1 8B (GitHub Models)"
