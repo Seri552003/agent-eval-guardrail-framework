@@ -82,7 +82,7 @@ class AnthropicLLMClient(BaseLLMClient):
     """Real client backed by the Anthropic Messages API."""
 
     def __init__(self, model: str = DEFAULT_MODEL, max_tokens: int = 1024,
-                 temperature: float = 0.0, model_key: str = "claude-haiku"):
+                 temperature: Optional[float] = None, model_key: str = "claude-haiku"):
         import anthropic  # lazy import so MockLLMClient works with no SDK installed
 
         api_key = os.environ.get("ANTHROPIC_API_KEY")
@@ -98,14 +98,25 @@ class AnthropicLLMClient(BaseLLMClient):
         self.temperature = temperature
 
     def complete(self, system: str, user: str) -> LLMResponse:
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": system,
+            "messages": [{"role": "user", "content": user}],
+        }
+        # Newer Anthropic SDKs/models don't take `temperature`; only send it when set.
+        if self.temperature is not None:
+            kwargs["temperature"] = self.temperature
         start = time.perf_counter()
-        resp = self._client.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            temperature=self.temperature,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-        )
+        try:
+            resp = self._client.messages.create(**kwargs)
+        except TypeError as exc:
+            if "temperature" not in str(exc) or "temperature" not in kwargs:
+                raise
+            self.temperature = None
+            kwargs.pop("temperature")
+            start = time.perf_counter()
+            resp = self._client.messages.create(**kwargs)
         latency_ms = (time.perf_counter() - start) * 1000
         text = "".join(block.text for block in resp.content if block.type == "text")
         return LLMResponse(

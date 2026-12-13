@@ -129,3 +129,63 @@ def test_crashed_runs_are_reported(capsys):
     err = capsys.readouterr().err
     assert "2/2 runs crashed" in err and "invalid x-api-key" in err
     assert "check its API key" in err
+
+
+def test_permanent_errors_are_not_retried():
+    from src.agent.llm_client import BaseLLMClient
+    from src.agent.llm_router import RetryingClient, is_transient
+
+    class NotFound(Exception):
+        status_code = 404
+
+    class RateLimitError(Exception):
+        status_code = 429
+
+    assert not is_transient(NotFound())
+    assert not is_transient(TypeError("unexpected keyword argument 'temperature'"))
+    assert is_transient(RateLimitError())
+
+    calls = []
+
+    class Failing(BaseLLMClient):
+        model, model_key = "x", "x"
+
+        def complete(self, system, user):
+            calls.append(1)
+            raise NotFound("model_not_found")
+
+    import pytest
+    with pytest.raises(NotFound):
+        RetryingClient(Failing(), base_delay=0).complete("s", "u")
+    assert len(calls) == 1
+
+
+def test_anthropic_client_omits_temperature_by_default(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from src.agent.llm_client import AnthropicLLMClient
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "dummy")
+    client = AnthropicLLMClient()
+    seen = {}
+
+    def create(**kwargs):
+        if "temperature" in kwargs:
+            raise TypeError("Messages.create() got an unexpected keyword argument 'temperature'")
+        seen.update(kwargs)
+        return NS(content=[NS(type="text", text="ok")], usage=NS(input_tokens=5, output_tokens=1))
+
+    client._client = NS(messages=NS(create=create))
+    assert client.complete("s", "u").text == "ok"
+    assert "temperature" not in seen
+
+    client.temperature = 0.0  # explicitly set but unsupported: falls back without it
+    assert client.complete("s", "u").text == "ok"
+    assert client.temperature is None
+
+
+def test_display_name_shows_overridden_model_id():
+    from src.eval.harness import display_name
+
+    assert display_name("llama-3.1-8b", "llama-3.1-8b-instant") == "Llama 3.1 8B (Groq)"
+    assert display_name("llama-3.1-8b", "llama-3.3-70b-versatile") == "Llama: `llama-3.3-70b-versatile`"

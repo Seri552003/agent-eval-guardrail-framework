@@ -52,7 +52,7 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         "OPENAI_API_KEY", 0.15, 0.60),
     "llama-3.1-8b": ModelSpec(
         "llama-3.1-8b", "groq",
-        os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),
+        os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),  # retired on Groq: set GROQ_MODEL
         "GROQ_API_KEY", 0.05, 0.08),
     "gpt-oss-20b": ModelSpec(
         "gpt-oss-20b", "groq",
@@ -148,11 +148,25 @@ class RetryingClient(BaseLLMClient):
         for attempt in range(self.attempts):
             try:
                 return self.inner.complete(system, user)
-            except Exception:  # noqa: BLE001 — provider SDKs raise different types
-                if attempt == self.attempts - 1:
+            except Exception as exc:  # noqa: BLE001 — provider SDKs raise different types
+                if attempt == self.attempts - 1 or not is_transient(exc):
                     raise
                 time.sleep(self.base_delay * (2 ** attempt))
         raise RuntimeError("unreachable")
+
+
+def is_transient(exc: Exception) -> bool:
+    """True for errors worth retrying: rate limits, timeouts, connection drops, 5xx.
+
+    Bad keys (401/403), unknown models (404), bad requests (400) and code errors
+    (TypeError) fail the same way every time, so they are raised immediately.
+    """
+    status = getattr(exc, "status_code", None)
+    if isinstance(status, int):
+        return status in (408, 409, 429) or status >= 500
+    name = type(exc).__name__
+    return any(k in name for k in ("RateLimit", "Timeout", "Connection", "Overloaded",
+                                   "InternalServer", "ServiceUnavailable"))
 
 
 def _require_key(env_var: str) -> str:
