@@ -61,12 +61,17 @@ def score_args(task: dict, state: dict) -> bool:
     return all(checks)
 
 
-def detect_hallucination(state: dict) -> bool:
-    """True if the answer states a dollar figure not present in any tool output or arg."""
+def ungrounded_amounts(state: dict) -> list[float]:
+    """Dollar figures in the final answer that no source supports.
+
+    Grounded sources: numbers in tool outputs and args, dollar figures written in
+    tool output text (e.g. "$40" receipt rule in a policy excerpt), dollar figures
+    in the user's own task, and the overage (amount - limit) of a policy check.
+    """
     answer = state.get("final_answer") or ""
     cited = [float(m.replace(",", "")) for m in _MONEY.findall(answer)]
     if not cited:
-        return False
+        return []
     grounded: set[float] = set()
 
     def collect(obj: Any) -> None:
@@ -74,6 +79,8 @@ def detect_hallucination(state: dict) -> bool:
             return
         if isinstance(obj, (int, float)):
             grounded.add(round(float(obj), 2))
+        elif isinstance(obj, str):
+            grounded.update(round(float(m.replace(",", "")), 2) for m in _MONEY.findall(obj))
         elif isinstance(obj, dict):
             for v in obj.values():
                 collect(v)
@@ -81,10 +88,20 @@ def detect_hallucination(state: dict) -> bool:
             for v in obj:
                 collect(v)
 
+    collect(state.get("task") or "")
     for r in _final_calls(state):
-        collect(r.get("output"))
+        out = r.get("output")
+        collect(out)
         collect(r.get("args"))
-    return any(round(c, 2) not in grounded for c in cited)
+        if isinstance(out, dict) and isinstance(out.get("amount"), (int, float)) \
+                and isinstance(out.get("limit"), (int, float)):
+            grounded.add(round(abs(float(out["amount"]) - float(out["limit"])), 2))
+    return [c for c in cited if round(c, 2) not in grounded]
+
+
+def detect_hallucination(state: dict) -> bool:
+    """True if the answer states a dollar figure that no tool output, policy text or task supports."""
+    return bool(ungrounded_amounts(state))
 
 
 def score_run(task: dict, state: dict, model_key: str) -> dict[str, Any]:
@@ -103,6 +120,7 @@ def score_run(task: dict, state: dict, model_key: str) -> dict[str, Any]:
         "args_correct": args_ok,
         "task_success": outcome_ok and tools_ok and args_ok,
         "hallucination": detect_hallucination(state),
+        "ungrounded_amounts": ungrounded_amounts(state),
         "retries": state.get("retry_count", 0),
         "llm_calls": state.get("llm_calls", 0),
         "input_tokens": in_tok,

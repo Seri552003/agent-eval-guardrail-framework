@@ -230,3 +230,22 @@ def test_results_with_non_ascii_text_are_written_as_utf8(tmp_path, monkeypatch):
     write_results(result, tmp_path)
     csv_text = next(tmp_path.glob("run_*.csv")).read_text(encoding="utf-8")
     assert "JFK → SFO" in csv_text
+
+
+def test_policy_text_task_amounts_and_overage_count_as_grounded():
+    from src.eval.scorers import ungrounded_amounts
+
+    state = {
+        "task": "Expense a client dinner for $96.",
+        "final_answer": ("$96 is $21 over the $75 meal per-diem; meals over $40 need "
+                         "itemized receipts. Flagged for review."),
+        "tool_results": [{"tool": "check_travel_policy", "success": True,
+                          "args": {"category": "meals", "amount": 96.0},
+                          "output": {"category": "meals", "amount": 96.0, "limit": 75.0,
+                                     "within_policy": False,
+                                     "policy_excerpt": "## Meals\nDaily meal per-diem is **$75 USD**, "
+                                                       "itemized receipts required for any single meal over $40 USD."}}],
+    }
+    assert ungrounded_amounts(state) == []
+    state["final_answer"] = "Approved for $120."
+    assert ungrounded_amounts(state) == [120.0]
