@@ -76,6 +76,15 @@ def run_model(model_key: str, tasks: list[dict], use_verifier: bool = True,
         return list(pool.map(run_one, tasks))
 
 
+def crashed_runs(result: dict[str, Any]) -> dict[str, int]:
+    """Runs per model that ended in an API/runtime error rather than an agent outcome."""
+    counts: dict[str, int] = {}
+    for r in result["runs"]:
+        if r["outcome"] is None and r.get("error"):
+            counts[r["model"]] = counts.get(r["model"], 0) + 1
+    return counts
+
+
 def _report_crashes(model_key: str, rows: list[dict]) -> None:
     """Print API/runtime errors so a broken key or model id is obvious, not a silent 0%."""
     crashed = [r for r in rows if r["outcome"] is None and r.get("error")]
@@ -214,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=RESULTS_DIR)
     parser.add_argument("--update-readme", action="store_true",
                         help="write this run's results table into README.md")
+    parser.add_argument("--allow-crashes", action="store_true",
+                        help="with --update-readme, write the table even if some runs crashed")
     args = parser.parse_args(argv)
 
     models = [m.strip() for m in args.models.split(",") if m.strip()]
@@ -230,7 +241,13 @@ def main(argv: list[str] | None = None) -> int:
     path = write_results(result, args.out_dir)
     print_table(result)
     print(f"\nWrote {path}")
-    if args.update_readme:
+    crashed = crashed_runs(result)
+    if args.update_readme and crashed and not args.allow_crashes:
+        print(f"NOT updating {README.name}: {sum(crashed.values())} runs crashed "
+              f"({', '.join(f'{m}: {n}' for m, n in crashed.items())}). Crashed runs count as "
+              f"failures, so the table would understate those models. Fix the error and rerun, "
+              f"or pass --allow-crashes to write it anyway.", file=sys.stderr)
+    elif args.update_readme:
         if update_readme(result):
             print(f"Updated results table in {README.name}")
         else:

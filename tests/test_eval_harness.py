@@ -249,3 +249,27 @@ def test_policy_text_task_amounts_and_overage_count_as_grounded():
     assert ungrounded_amounts(state) == []
     state["final_answer"] = "Approved for $120."
     assert ungrounded_amounts(state) == [120.0]
+
+
+def test_update_readme_refuses_runs_with_crashes(tmp_path, monkeypatch, capsys):
+    import src.eval.harness as h
+
+    readme = tmp_path / "README.md"
+    readme.write_text(f"{h.README_START}\npending\n{h.README_END}\n")
+    monkeypatch.setattr(h, "README", readme)
+
+    real_run_eval = h.run_eval
+
+    def run_eval_with_crash(*a, **k):
+        result = real_run_eval(*a, **k)
+        result["runs"][0].update(outcome=None, error="PermissionDeniedError: 403")
+        return result
+
+    monkeypatch.setattr(h, "run_eval", run_eval_with_crash)
+    args = ["--models", "mock", "--limit", "2", "--update-readme", "--out-dir", str(tmp_path)]
+    assert h.main(args) == 0
+    assert "pending" in readme.read_text()
+    assert "NOT updating" in capsys.readouterr().err
+
+    assert h.main(args + ["--allow-crashes"]) == 0
+    assert "pending" not in readme.read_text()
