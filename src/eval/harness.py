@@ -76,6 +76,18 @@ def run_model(model_key: str, tasks: list[dict], use_verifier: bool = True,
         return list(pool.map(run_one, tasks))
 
 
+def _report_crashes(model_key: str, rows: list[dict]) -> None:
+    """Print API/runtime errors so a broken key or model id is obvious, not a silent 0%."""
+    crashed = [r for r in rows if r["outcome"] is None and r.get("error")]
+    if not crashed:
+        return
+    print(f"[error] {model_key}: {len(crashed)}/{len(rows)} runs crashed. First error:\n"
+          f"        {crashed[0]['error'][:400]}", file=sys.stderr)
+    if len(crashed) == len(rows):
+        print(f"        Every {model_key} run failed: check its API key and model id "
+              f"(see .env.example), then rerun.", file=sys.stderr)
+
+
 def run_eval(models: list[str], tasks: list[dict], use_verifier: bool = True,
              use_guardrails: bool = True, workers: int = 1) -> dict[str, Any]:
     all_rows: list[dict] = []
@@ -90,6 +102,7 @@ def run_eval(models: list[str], tasks: list[dict], use_verifier: bool = True,
         rows = run_model(m, tasks, use_verifier, use_guardrails, workers)
         all_rows += rows
         summaries[m] = summarize(rows)
+        _report_crashes(m, rows)
 
     overall = summarize([{**r, "model": "ALL"} for r in all_rows]) if all_rows else {}
     return {

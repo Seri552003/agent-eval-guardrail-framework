@@ -118,3 +118,14 @@ def test_openai_compatible_client_passes_extra_params_and_reads_usage():
     resp = client.complete("sys", "user")
     assert seen["reasoning_effort"] == "low"
     assert (resp.input_tokens, resp.output_tokens) == (120, 7)
+
+
+def test_crashed_runs_are_reported(capsys):
+    from src.eval.harness import _report_crashes
+
+    rows = [{"outcome": None, "error": "AuthenticationError: invalid x-api-key"},
+            {"outcome": None, "error": "AuthenticationError: invalid x-api-key"}]
+    _report_crashes("claude-haiku", rows)
+    err = capsys.readouterr().err
+    assert "2/2 runs crashed" in err and "invalid x-api-key" in err
+    assert "check its API key" in err
