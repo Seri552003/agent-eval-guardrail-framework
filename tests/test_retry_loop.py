@@ -90,3 +90,28 @@ def test_verifier_prompt_scopes_checks_to_available_tools():
     for tool in TOOL_REGISTRY:
         assert tool in VERIFIER_SYSTEM_PROMPT
     assert "over-limit amount is a valid result" in VERIFIER_SYSTEM_PROMPT
+
+
+def test_verifier_sees_the_planners_clarification_request():
+    """Regression: real models failed correct clarification requests they couldn't see."""
+    import json
+
+    seen = []
+
+    class SpyClient(MockLLMClient):
+        def complete(self, system, user):
+            if "VERIFY stage" in system:
+                seen.append(json.loads(user))
+            return super().complete(system, user)
+
+    out = _run(SpyClient(), task="Book me a flight to SFO next Tuesday.")
+    assert out["outcome"] == "needs_clarification"
+    assert seen[0]["planner_clarification_request"]
+    assert seen[0]["tool_results"] == []
+
+
+def test_hotel_tasks_state_the_number_of_nights():
+    from src.generator.task_generator import generate_tasks
+
+    hotel = [t for t in generate_tasks() if t["expected_args"].get("policy_category") == "hotel"]
+    assert hotel and all("one night" in t["task"] or "one-night" in t["task"] for t in hotel)

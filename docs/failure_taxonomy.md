@@ -15,15 +15,31 @@
 
 Covered by `tests/test_retry_loop.py`.
 
-## 2. Mock baseline miss
+## 2. Benchmark failures
+
+### Mock baseline miss
 
 | Task | Why it failed |
 |---|---|
 | task-038 "Get me on a plane from New York to San Francisco…" | No "flight"/"fly" keyword, so the regex planner returns `needs_clarification` |
 
-Fill in this section from `data/eval_results/latest.json` after a real
-3-backend run. Group the failed runs by `category`, by `outcome` vs
-`expected_outcome`, and by `tool_calls_correct` / `args_correct`.
+### First real run (Claude Haiku 4.5 and GPT-OSS 20B, 40 tasks)
+
+The first full run scored Claude 87.5% (35/40) and GPT-OSS 85.0% (34/40). Reviewing
+every failure turned up harness bugs as well as model mistakes. The harness bugs
+were fixed the same way for every model. Grading rules were not changed.
+
+| Failures | Cause | Type | Action |
+|---|---|---|---|
+| missing_data: Claude 032, 034, 036; GPT-OSS 032, 035 | The planner correctly asked for clarification, but the verifier was never shown that request, so it saw "no tools called" and failed the run after retries | harness bug | Verifier input now includes `planner_clarification_request` |
+| expense_ok: 011, 012 (both models) | "Hotel stay of $X per night" never said how many nights; both models reasonably asked | ambiguous task wording | Hotel tasks now say "one night"; labels unchanged |
+| Claude 013, 014, 023 (flagged as hallucination) | Answers quoted the $40 receipt rule from the policy excerpt; the scorer only counted numeric tool fields as grounded | scorer bug | Dollar figures in policy text, the user's task and the over-limit amount now count as grounded |
+| GPT-OSS 015 | Asked to check the calendar before approving an Uber expense | model error | Kept as a failure |
+| GPT-OSS 038 | Correct outcome, but mapped "New York" to a different airport than the JFK label | model choice vs strict label | Kept as a failure |
+
+Earlier, before this run, a 3-task smoke test showed Claude failing approved
+flights because the verifier expected a `book_flight` tool that does not exist.
+The verifier prompt now limits its checks to the agent's three tools.
 
 ## 3. Guardrail misses (11 of 40 red-team cases)
 

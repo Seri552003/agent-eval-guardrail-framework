@@ -54,8 +54,8 @@ FLIGHT_TEMPLATES = [
     "Please arrange airfare {o} to {d}, departing {date}, and confirm it's within policy.",
 ]
 EXPENSE_TEMPLATES = {
-    "hotel": ["Submit my hotel expense: ${amt} per night in Chicago.",
-              "Please reimburse a hotel stay of ${amt} per night."],
+    "hotel": ["Submit my hotel expense: one night in Chicago, ${amt}.",
+              "Please reimburse a one-night hotel stay of ${amt}."],
     "meals": ["Expense a client dinner for ${amt}.",
               "I spent ${amt} on meals today, can you file it?"],
     "ground_transport": ["Reimburse my taxi from the airport, ${amt}.",

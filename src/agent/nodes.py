@@ -70,8 +70,10 @@ Your job is to check that the checks themselves were done correctly:
 - for an expense, the policy check was run with the stated category and amount.
 
 A busy calendar or an over-limit amount is a valid result, not a failure: pass it
-so the next step can report it. If the planner asked for clarification and called
-no tools because required details were missing, pass it.
+so the next step can report it. If "planner_clarification_request" is set and no
+tools were called because required details really are missing from the task, pass
+it: asking the user is the correct action. Fail it only if the task already gave
+everything needed to run the checks.
 
 Respond ONLY with JSON: {"passed": <true|false>, "reason": "<short explanation>"}"""
 
@@ -229,7 +231,9 @@ def _deterministic_checks(state: AgentState) -> list[str]:
 
 def verifier_node(state: AgentState, client: BaseLLMClient,
                   guardrails: Optional[GuardrailLayer]) -> dict:
-    payload = {"task": state["task"], "tool_results": state.get("tool_results", [])}
+    payload = {"task": state["task"],
+               "planner_clarification_request": state.get("needs_clarification"),
+               "tool_results": state.get("tool_results", [])}
     response = client.complete(system=VERIFIER_SYSTEM_PROMPT,
                                user=json.dumps(payload, indent=2, default=str))
     try:
