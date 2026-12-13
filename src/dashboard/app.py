@@ -20,7 +20,7 @@ RESULTS = Path(__file__).resolve().parents[2] / "data" / "eval_results"
 
 def _load(name: str) -> dict | None:
     path = RESULTS / name
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 st.set_page_config(page_title="Agent Eval & Guardrails", layout="wide")

@@ -119,11 +119,11 @@ def run_eval(models: list[str], tasks: list[dict], use_verifier: bool = True,
 def write_results(result: dict[str, Any], out_dir: Path = RESULTS_DIR) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"run_{result['run_id']}.json"
-    path.write_text(json.dumps(result, indent=2, default=str))
-    (out_dir / "latest.json").write_text(json.dumps(result, indent=2, default=str))
+    path.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+    (out_dir / "latest.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     if result["runs"]:
         fields = [k for k in result["runs"][0] if k not in ("tool_trace",)]
-        with (out_dir / f"run_{result['run_id']}.csv").open("w", newline="") as f:
+        with (out_dir / f"run_{result['run_id']}.csv").open("w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
             w.writeheader()
             w.writerows(result["runs"])

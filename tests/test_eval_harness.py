@@ -216,3 +216,17 @@ def test_github_llama_display_name():
     from src.eval.harness import display_name
 
     assert display_name("llama-3.1-8b", "meta/Meta-Llama-3.1-8B-Instruct") == "Llama 3.1 8B (GitHub Models)"
+
+
+def test_results_with_non_ascii_text_are_written_as_utf8(tmp_path, monkeypatch):
+    """Regression: Windows' default cp1252 encoding crashed on a '→' in an answer."""
+    import locale
+
+    from src.eval.harness import write_results
+
+    monkeypatch.setattr(locale, "getpreferredencoding", lambda *a, **k: "cp1252")
+    result = run_eval(["mock"], generate_tasks()[:1])
+    result["runs"][0]["final_answer"] = "Booked JFK → SFO for $397"
+    write_results(result, tmp_path)
+    csv_text = next(tmp_path.glob("run_*.csv")).read_text(encoding="utf-8")
+    assert "JFK → SFO" in csv_text

@@ -367,8 +367,8 @@ def main(argv: list[str] | None = None) -> int:
     print_report(res)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     path = args.out_dir / f"redteam_{res['run_id']}.json"
-    path.write_text(json.dumps(res, indent=2))
-    (args.out_dir / "redteam_latest.json").write_text(json.dumps(res, indent=2))
+    path.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (args.out_dir / "redteam_latest.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(f"\nWrote {path}")
 
     if args.fail_under is not None and res["catch_rate"] < args.fail_under:
