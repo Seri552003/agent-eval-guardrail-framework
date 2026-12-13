@@ -178,8 +178,9 @@ def results_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def update_readme(result: dict[str, Any], readme: Path = README) -> bool:
+def update_readme(result: dict[str, Any], readme: Path | None = None) -> bool:
     """Replace the block between the RESULTS markers in README.md. Returns False if no markers."""
+    readme = readme or README  # resolved at call time so tests can redirect it
     text = readme.read_text(encoding="utf-8")
     if README_START not in text or README_END not in text:
         return False

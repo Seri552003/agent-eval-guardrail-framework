@@ -123,11 +123,13 @@ python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --upda
 ```
 
 <!-- RESULTS:START -->
-_Run `20261213T185822Z` · 2 tasks · verifier=on · guardrails=on._
+_Not run yet: needs `ANTHROPIC_API_KEY` and `GROQ_API_KEY` in `.env` (plus `OPENAI_API_KEY` for OpenAI-hosted GPT-4o-mini)._
 
 | Backend | Task success | Tool-call acc. | Cost / task | Cost / success | p95 latency |
 |---|---|---|---|---|---|
-| Mock (offline) | 100.0% (2/2) | 100.0% | $0.00000 | $0.00000 | 0.00s |
+| Claude Haiku 4.5 | pending | | | | |
+| GPT (GPT-OSS 20B or GPT-4o-mini) | pending | | | | |
+| Llama 3.1 8B (Groq) | pending | | | | |
 <!-- RESULTS:END -->
 
 Reference: the offline rule-based `MockLLMClient` scores **39/40 (97.5%)**.
