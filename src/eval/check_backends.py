@@ -59,6 +59,21 @@ def check_github_catalog() -> None:
             print("           -> token rejected: it needs the 'Models' permission set to Read-only")
 
 
+def check_custom_models() -> None:
+    """List Llama ids from an OpenAI-compatible /models endpoint (LLAMA_PROVIDER=custom)."""
+    base = os.environ.get("LLAMA_BASE_URL", "").strip()
+    print(f"  base url: {base or '(LLAMA_BASE_URL not set)'}")
+    if not base or not os.environ.get("LLAMA_API_KEY"):
+        return
+    try:
+        from openai import OpenAI
+        ids = [m.id for m in OpenAI(base_url=base, api_key=os.environ["LLAMA_API_KEY"]).models.list().data]
+        llamas = [i for i in ids if "llama" in i.lower()]
+        print(f"  models: {len(ids)} available; Llama ids: {llamas or 'none found'}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  models: could not list ({type(exc).__name__}: {_clean(exc, 200)})")
+
+
 def check_model(key: str) -> bool:
     spec = MODEL_REGISTRY[key]
     print(f"\n{key}  ({spec.provider}: {spec.model_id})")
@@ -70,6 +85,8 @@ def check_model(key: str) -> bool:
         return False
     if spec.provider == "github":
         check_github_catalog()
+    if spec.provider == "custom":
+        check_custom_models()
     try:
         resp = get_client(key, retry=False).complete(
             "You are a connectivity check. Reply with the single word OK.", "ping")

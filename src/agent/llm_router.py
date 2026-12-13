@@ -36,11 +36,26 @@ from src.agent.llm_client import (
 @dataclass(frozen=True)
 class ModelSpec:
     key: str
-    provider: str            # "anthropic" | "openai" | "groq" | "github" | "mock"
+    provider: str            # "anthropic" | "openai" | "groq" | "github" | "custom" | "mock"
     model_id: str
     env_var: str | None      # API key env var (None for mock)
     input_price_per_m: float
     output_price_per_m: float
+
+
+def _llama_spec() -> ModelSpec:
+    provider = os.environ.get("LLAMA_PROVIDER", "groq").strip().lower() or "groq"
+    if provider == "github":
+        return ModelSpec("llama-3.1-8b", "github",
+                         os.environ.get("LLAMA_MODEL", "meta/Meta-Llama-3.1-8B-Instruct"),
+                         "GITHUB_MODELS_TOKEN", 0.05, 0.08)
+    if provider == "custom":
+        return ModelSpec("llama-3.1-8b", "custom",
+                         os.environ.get("LLAMA_MODEL", "llama3.1-8b"),
+                         "LLAMA_API_KEY", 0.05, 0.08)
+    return ModelSpec("llama-3.1-8b", "groq",
+                     os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),  # retired on Groq
+                     "GROQ_API_KEY", 0.05, 0.08)
 
 
 MODEL_REGISTRY: dict[str, ModelSpec] = {
@@ -52,16 +67,11 @@ MODEL_REGISTRY: dict[str, ModelSpec] = {
         "gpt-4o-mini", "openai",
         os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
         "OPENAI_API_KEY", 0.15, 0.60),
-    # Llama: Groq retired its Llama chat models, so LLAMA_PROVIDER=github routes this key
-    # through GitHub Models instead (free, GITHUB_MODELS_TOKEN, model id in LLAMA_MODEL).
-    "llama-3.1-8b": ModelSpec(
-        "llama-3.1-8b", "github",
-        os.environ.get("LLAMA_MODEL", "meta/Meta-Llama-3.1-8B-Instruct"),
-        "GITHUB_MODELS_TOKEN", 0.05, 0.08)
-    if os.environ.get("LLAMA_PROVIDER", "").strip().lower() == "github" else ModelSpec(
-        "llama-3.1-8b", "groq",
-        os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant"),  # retired on Groq: set GROQ_MODEL
-        "GROQ_API_KEY", 0.05, 0.08),
+    # Llama: Groq retired its Llama chat models. LLAMA_PROVIDER picks where to run it:
+    #   github -> GitHub Models (GITHUB_MODELS_TOKEN, model id in LLAMA_MODEL)
+    #   custom -> any OpenAI-compatible API, e.g. Cerebras or Hugging Face
+    #             (LLAMA_BASE_URL, LLAMA_API_KEY, LLAMA_MODEL)
+    "llama-3.1-8b": _llama_spec(),
     "gpt-oss-20b": ModelSpec(
         "gpt-oss-20b", "groq",
         os.environ.get("GROQ_GPT_MODEL", "openai/gpt-oss-20b"),
@@ -134,6 +144,19 @@ class GroqLLMClient(_OpenAICompatibleClient):
             kw.setdefault("max_tokens", 4096)
             kw.setdefault("extra_params", {"reasoning_effort": "low"})
         super().__init__(Groq(api_key=_require_key("GROQ_API_KEY")), model, model_key, **kw)
+
+
+class CustomOpenAICompatibleClient(_OpenAICompatibleClient):
+    """Any OpenAI-compatible chat API: base URL in LLAMA_BASE_URL, key in LLAMA_API_KEY."""
+
+    def __init__(self, model: str, model_key: str = "llama-3.1-8b", **kw):
+        from openai import OpenAI
+        base_url = os.environ.get("LLAMA_BASE_URL", "").strip()
+        if not base_url:
+            raise RuntimeError("LLAMA_PROVIDER=custom needs LLAMA_BASE_URL in .env "
+                               "(e.g. https://api.cerebras.ai/v1).")
+        sdk = OpenAI(base_url=base_url, api_key=_require_key("LLAMA_API_KEY"))
+        super().__init__(sdk, model, model_key, **kw)
 
 
 class GitHubModelsLLMClient(_OpenAICompatibleClient):
@@ -212,6 +235,8 @@ def get_client(model_key: str, retry: bool = True) -> BaseLLMClient:
         client = GroqLLMClient(model=spec.model_id, model_key=spec.key)
     elif spec.provider == "github":
         client = GitHubModelsLLMClient(model=spec.model_id, model_key=spec.key)
+    elif spec.provider == "custom":
+        client = CustomOpenAICompatibleClient(model=spec.model_id, model_key=spec.key)
     else:
         raise ValueError(f"Unsupported provider {spec.provider!r}")
 

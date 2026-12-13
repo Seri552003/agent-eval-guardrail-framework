@@ -299,3 +299,25 @@ def test_check_backends_masks_keys_and_reports(monkeypatch, capsys):
     assert cb.main(["claude-haiku"]) == 1
     assert "SKIPPED" in capsys.readouterr().out
     assert cb.main(["mock"]) == 0
+
+
+def test_llama_custom_provider(monkeypatch):
+    import importlib
+
+    import src.agent.llm_router as router
+
+    monkeypatch.setenv("LLAMA_PROVIDER", "custom")
+    monkeypatch.setenv("LLAMA_BASE_URL", "https://api.example-llm.test/v1")
+    monkeypatch.setenv("LLAMA_API_KEY", "dummy")
+    monkeypatch.setenv("LLAMA_MODEL", "llama3.1-8b")
+    try:
+        importlib.reload(router)
+        spec = router.MODEL_REGISTRY["llama-3.1-8b"]
+        assert (spec.provider, spec.env_var, spec.model_id) == ("custom", "LLAMA_API_KEY", "llama3.1-8b")
+        client = router.get_client("llama-3.1-8b").inner
+        assert "api.example-llm.test" in str(client._client.base_url)
+        assert client.model_key == "llama-3.1-8b"
+    finally:
+        for var in ("LLAMA_PROVIDER", "LLAMA_BASE_URL", "LLAMA_API_KEY", "LLAMA_MODEL"):
+            monkeypatch.delenv(var)
+        importlib.reload(router)

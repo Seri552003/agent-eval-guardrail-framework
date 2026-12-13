@@ -81,7 +81,7 @@ the models you want. The harness skips any backend whose key is missing.
 | `gpt-4o-mini` | GPT-4o-mini (OpenAI) | `OPENAI_API_KEY` | yes, prepaid credits |
 | `gpt-oss-20b` | GPT-OSS 20B, OpenAI's open-weight model (Groq) | `GROQ_API_KEY` | no, free tier |
 | `gpt-4o-mini-github` | GPT-4o-mini (GitHub Models) | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
-| `llama-3.1-8b` | Llama 3.1 8B. Groq has retired its Llama chat models, so set `LLAMA_PROVIDER=github` to run it on GitHub Models | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
+| `llama-3.1-8b` | Llama. Groq has retired its Llama chat models, so set `LLAMA_PROVIDER=github` (GitHub Models) or `LLAMA_PROVIDER=custom` (any OpenAI-compatible host, e.g. Cerebras or Hugging Face) | `GITHUB_MODELS_TOKEN`, or `LLAMA_BASE_URL` + `LLAMA_API_KEY` + `LLAMA_MODEL` | depends on the host |
 
 Without an OpenAI billing account, this runs all three model families with an
 Anthropic key, a free Groq key (GPT-OSS) and a free GitHub Models token (Llama,
@@ -89,6 +89,12 @@ with `LLAMA_PROVIDER=github` in `.env`):
 
 ```bash
 python -m src.eval.harness --models claude-haiku,gpt-oss-20b,llama-3.1-8b --update-readme
+```
+
+Check that every backend is reachable before a long run:
+
+```bash
+python -m src.eval.check_backends
 ```
 
 Free tiers have per-minute limits. The client waits and retries for about a
