@@ -43,6 +43,11 @@ class ModelSpec:
     output_price_per_m: float
 
 
+def is_local_url(url: str) -> bool:
+    """True for a model server on this machine, e.g. Ollama at http://localhost:11434/v1."""
+    return any(h in (url or "").lower() for h in ("://localhost", "://127.0.0.1", "://[::1]"))
+
+
 def _llama_spec() -> ModelSpec:
     provider = os.environ.get("LLAMA_PROVIDER", "groq").strip().lower() or "groq"
     if provider == "github":
@@ -50,6 +55,10 @@ def _llama_spec() -> ModelSpec:
                          os.environ.get("LLAMA_MODEL", "meta/Meta-Llama-3.1-8B-Instruct"),
                          "GITHUB_MODELS_TOKEN", 0.05, 0.08)
     if provider == "custom":
+        if is_local_url(os.environ.get("LLAMA_BASE_URL", "")):
+            # running on this machine (e.g. Ollama): no key needed, no per-token cost
+            return ModelSpec("llama-3.1-8b", "custom",
+                             os.environ.get("LLAMA_MODEL", "llama3.1:8b"), None, 0.0, 0.0)
         return ModelSpec("llama-3.1-8b", "custom",
                          os.environ.get("LLAMA_MODEL", "llama3.1-8b"),
                          "LLAMA_API_KEY", 0.05, 0.08)
@@ -155,7 +164,13 @@ class CustomOpenAICompatibleClient(_OpenAICompatibleClient):
         if not base_url:
             raise RuntimeError("LLAMA_PROVIDER=custom needs LLAMA_BASE_URL in .env "
                                "(e.g. https://api.cerebras.ai/v1).")
-        sdk = OpenAI(base_url=base_url, api_key=_require_key("LLAMA_API_KEY"))
+        if is_local_url(base_url):
+            api_key = os.environ.get("LLAMA_API_KEY") or "local"  # local servers ignore it
+            kw.setdefault("max_tokens", 1024)
+        else:
+            api_key = _require_key("LLAMA_API_KEY")
+        # local models on a CPU can take a while per call
+        sdk = OpenAI(base_url=base_url, api_key=api_key, timeout=600.0)
         super().__init__(sdk, model, model_key, **kw)
 
 

@@ -17,7 +17,8 @@ import sys
 import urllib.error
 import urllib.request
 
-from src.agent.llm_router import GITHUB_MODELS_URL, MODEL_REGISTRY, REAL_BACKENDS, get_client, is_available
+from src.agent.llm_router import (GITHUB_MODELS_URL, MODEL_REGISTRY, REAL_BACKENDS, get_client,
+                                  is_available, is_local_url)
 
 EXTRA = ("gpt-oss-20b", "gpt-4o-mini-github")
 _SECRET = re.compile(r"(sk-ant-[\w-]+|sk-[\w-]{20,}|gsk_\w+|github_pat_\w+|ghp_\w+)")
@@ -63,15 +64,18 @@ def check_custom_models() -> None:
     """List Llama ids from an OpenAI-compatible /models endpoint (LLAMA_PROVIDER=custom)."""
     base = os.environ.get("LLAMA_BASE_URL", "").strip()
     print(f"  base url: {base or '(LLAMA_BASE_URL not set)'}")
-    if not base or not os.environ.get("LLAMA_API_KEY"):
+    key = os.environ.get("LLAMA_API_KEY") or ("local" if is_local_url(base) else "")
+    if not base or not key:
         return
     try:
         from openai import OpenAI
-        ids = [m.id for m in OpenAI(base_url=base, api_key=os.environ["LLAMA_API_KEY"]).models.list().data]
+        ids = [m.id for m in OpenAI(base_url=base, api_key=key, timeout=30.0).models.list().data]
         llamas = [i for i in ids if "llama" in i.lower()]
         print(f"  models: {len(ids)} available; Llama ids: {llamas or 'none found'}")
     except Exception as exc:  # noqa: BLE001
         print(f"  models: could not list ({type(exc).__name__}: {_clean(exc, 200)})")
+        if is_local_url(base):
+            print("          -> is Ollama running? Open the Ollama app, or run: ollama serve")
 
 
 def check_model(key: str) -> bool:

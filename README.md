@@ -81,7 +81,7 @@ the models you want. The harness skips any backend whose key is missing.
 | `gpt-4o-mini` | GPT-4o-mini (OpenAI) | `OPENAI_API_KEY` | yes, prepaid credits |
 | `gpt-oss-20b` | GPT-OSS 20B, OpenAI's open-weight model (Groq) | `GROQ_API_KEY` | no, free tier |
 | `gpt-4o-mini-github` | GPT-4o-mini (GitHub Models) | `GITHUB_MODELS_TOKEN` | no, free tier, daily request cap |
-| `llama-3.1-8b` | Llama. Groq has retired its Llama chat models, so set `LLAMA_PROVIDER=github` (GitHub Models) or `LLAMA_PROVIDER=custom` (any OpenAI-compatible host, e.g. Cerebras or Hugging Face) | `GITHUB_MODELS_TOKEN`, or `LLAMA_BASE_URL` + `LLAMA_API_KEY` + `LLAMA_MODEL` | depends on the host |
+| `llama-3.1-8b` | Llama. Groq has retired its Llama chat models, so set `LLAMA_PROVIDER=github` (GitHub Models) or `LLAMA_PROVIDER=custom` (local Ollama at `http://localhost:11434/v1`, free and keyless, or any OpenAI-compatible host) | `GITHUB_MODELS_TOKEN`, or `LLAMA_BASE_URL` + `LLAMA_API_KEY` + `LLAMA_MODEL` | depends on the host |
 
 Without an OpenAI billing account, this runs all three model families with an
 Anthropic key, a free Groq key (GPT-OSS) and a free GitHub Models token (Llama,

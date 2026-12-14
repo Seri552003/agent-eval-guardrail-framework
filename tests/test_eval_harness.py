@@ -321,3 +321,27 @@ def test_llama_custom_provider(monkeypatch):
         for var in ("LLAMA_PROVIDER", "LLAMA_BASE_URL", "LLAMA_API_KEY", "LLAMA_MODEL"):
             monkeypatch.delenv(var)
         importlib.reload(router)
+
+
+def test_local_llama_needs_no_key_and_costs_nothing(monkeypatch):
+    import importlib
+
+    import src.agent.llm_router as router
+    from src.eval.harness import display_name
+
+    monkeypatch.setenv("LLAMA_PROVIDER", "custom")
+    monkeypatch.setenv("LLAMA_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("LLAMA_MODEL", "llama3.1:8b")
+    monkeypatch.delenv("LLAMA_API_KEY", raising=False)
+    try:
+        importlib.reload(router)
+        spec = router.MODEL_REGISTRY["llama-3.1-8b"]
+        assert spec.env_var is None and router.is_available("llama-3.1-8b")
+        assert router.estimate_cost("llama-3.1-8b", 10_000, 10_000) == 0.0
+        client = router.get_client("llama-3.1-8b").inner
+        assert "localhost:11434" in str(client._client.base_url)
+    finally:
+        for var in ("LLAMA_PROVIDER", "LLAMA_BASE_URL", "LLAMA_MODEL"):
+            monkeypatch.delenv(var)
+        importlib.reload(router)
+    assert display_name("llama-3.1-8b", "llama3.1:8b", local=True) == "Llama: `llama3.1:8b` (local, Ollama)"

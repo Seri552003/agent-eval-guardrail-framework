@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -41,7 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from src.agent.graph import build_graph, initial_state
-from src.agent.llm_router import MODEL_REGISTRY, get_client, is_available
+from src.agent.llm_router import MODEL_REGISTRY, get_client, is_available, is_local_url
 from src.eval.scorers import score_run, summarize
 from src.generator.task_generator import DEFAULT_OUT as DEFAULT_TASKS, load_tasks
 from src.guardrails.guardrail_layer import GuardrailLayer
@@ -118,7 +119,9 @@ def run_eval(models: list[str], tasks: list[dict], use_verifier: bool = True,
         "run_id": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
         "config": {"models": models, "skipped": skipped, "n_tasks": len(tasks),
                    "use_verifier": use_verifier, "use_guardrails": use_guardrails,
-                   "model_ids": {m: MODEL_REGISTRY[m].model_id for m in models}},
+                   "model_ids": {m: MODEL_REGISTRY[m].model_id for m in models},
+                   "local_models": [m for m in models if MODEL_REGISTRY[m].provider == "custom"
+                                    and is_local_url(os.environ.get("LLAMA_BASE_URL", ""))]},
         "summary": summaries,
         "overall": overall,
         "runs": all_rows,
@@ -145,8 +148,10 @@ _DEFAULT_IDS = {"claude-haiku": "claude-haiku-4-5-20251001", "gpt-4o-mini": "gpt
 _GITHUB_LLAMA_DEFAULT = "meta/Meta-Llama-3.1-8B-Instruct"
 
 
-def display_name(model_key: str, model_id: str | None) -> str:
+def display_name(model_key: str, model_id: str | None, local: bool = False) -> str:
     """Friendly name; shows the real model id when .env overrides the default one."""
+    if local:
+        return f"Llama: `{model_id}` (local, Ollama)"
     name = DISPLAY_NAMES.get(model_key, model_key)
     if model_key == "llama-3.1-8b" and model_id == _GITHUB_LLAMA_DEFAULT:
         return "Llama 3.1 8B (GitHub Models)"
@@ -165,7 +170,8 @@ def results_markdown(result: dict[str, Any]) -> str:
              "| Backend | Task success | Tool-call acc. | Cost / task | Cost / success | p95 latency |",
              "|---|---|---|---|---|---|"]
     ids = cfg.get("model_ids", {})
-    rows = [(display_name(m, ids.get(m)), s) for m, s in result["summary"].items()]
+    local = set(cfg.get("local_models", []))
+    rows = [(display_name(m, ids.get(m), m in local), s) for m, s in result["summary"].items()]
     if len(rows) > 1 and result.get("overall"):
         rows.append(("**All backends**", result["overall"]))
     for name, s in rows:
